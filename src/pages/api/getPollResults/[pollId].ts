@@ -5,6 +5,7 @@ import { getServerSession } from 'next-auth';
 
 import { pollActiveResultsDto } from '@/data/pollActiveResultsDto';
 import { pollResultsDto } from '@/data/pollResultsDto';
+import { isValidId } from '@/lib/isValidId';
 
 import { authOptions } from '../auth/[...nextauth]';
 
@@ -39,7 +40,7 @@ export default async function getPollResults(
 
     const pollId = req.query.pollId;
 
-    if (typeof pollId !== 'string') {
+    if (typeof pollId !== 'string' || !isValidId(pollId)) {
       return res.status(400).json({
         votes: null,
         message: 'Invalid pollId',

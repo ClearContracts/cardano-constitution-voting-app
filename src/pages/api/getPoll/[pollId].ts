@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs';
 
 import type { Poll } from '@/types';
 import { pollDto } from '@/data/pollDto';
+import { isValidId } from '@/lib/isValidId';
 import { isValidPollStatus } from '@/lib/isValidPollStatus';
 
 type Data = { poll: Poll | null; message: string };
@@ -29,7 +30,7 @@ export default async function getPoll(
 
     const pollId = req.query.pollId;
 
-    if (typeof pollId !== 'string') {
+    if (typeof pollId !== 'string' || !isValidId(pollId)) {
       return res.status(400).json({
         poll: null,
         message: 'Invalid pollId',

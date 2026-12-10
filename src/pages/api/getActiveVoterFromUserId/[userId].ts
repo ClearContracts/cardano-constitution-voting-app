@@ -3,6 +3,8 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { PrismaClient } from '@prisma/client';
 import * as Sentry from '@sentry/nextjs';
 
+import { isValidId } from '@/lib/isValidId';
+
 const prisma = new PrismaClient();
 
 type Data = { activeVoter: string; message: string };
@@ -27,7 +29,7 @@ export default async function getActiveVoterFromUserId(
       });
     }
     const userId = req.query.userId;
-    if (typeof userId !== 'string') {
+    if (typeof userId !== 'string' || !isValidId(userId)) {
       return res.status(400).json({
         activeVoter: '',
         message: 'Invalid userId',

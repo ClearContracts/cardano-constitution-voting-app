@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs';
 
 import type { User } from '@/types';
 import { userDto } from '@/data/userDto';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   user: User | null;
@@ -33,7 +34,7 @@ export default async function getUser(
 
     const userId = req.query.userId;
 
-    if (typeof userId !== 'string') {
+    if (typeof userId !== 'string' || !isValidId(userId)) {
       return res
         .status(400)
         .json({ user: null, message: 'Invalid query userId' });

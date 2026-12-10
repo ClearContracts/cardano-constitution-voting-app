@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import * as Sentry from '@sentry/nextjs';
 
 import { pollVoteDto } from '@/data/pollVoteDto';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = { vote: string; message: string };
 
@@ -24,14 +25,12 @@ export default async function getPollVoteCount(
     }
     const { params } = req.query;
 
-    // Ensures params are an array of strings
-    if (Array.isArray(params)) {
-      params.forEach((param) => {
-        if (typeof param !== 'string') {
-          return res.status(400).json({ vote: '', message: 'Invalid params' });
-        }
-      });
-    } else {
+    // Ensures params are exactly [userId, pollId] and both are valid IDs
+    if (
+      !Array.isArray(params) ||
+      params.length !== 2 ||
+      !params.every((param) => typeof param === 'string' && isValidId(param))
+    ) {
       return res.status(400).json({ vote: '', message: 'Invalid params' });
     }
 
