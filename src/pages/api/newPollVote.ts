@@ -6,6 +6,14 @@ import { authOptions } from '@/pages/api/auth/[...nextauth]';
 import * as Sentry from '@sentry/nextjs';
 import { getServerSession } from 'next-auth';
 
+import { getClientIp } from '@/lib/getClientIp';
+import { checkRateLimit } from '@/lib/rateLimit';
+import {
+  RATE_LIMIT_MESSAGE,
+  RATE_LIMIT_UNAVAILABLE_MESSAGE,
+  rejectIfRateLimited,
+  voteRateLimitRules,
+} from '@/lib/rateLimitPolicy';
 import { verifyWallet } from '@/lib/verifyWallet';
 import { signedVotePayloadMatches } from '@/lib/voteMessage';
 
@@ -35,6 +43,20 @@ export default async function newPollVote(
     }
 
     const session = await getServerSession(req, res, authOptions);
+    const outcome = await checkRateLimit(
+      voteRateLimitRules(getClientIp(req), session?.user?.stakeAddress),
+    );
+    if (
+      rejectIfRateLimited(res, outcome, {
+        limited: { success: false, message: RATE_LIMIT_MESSAGE },
+        unavailable: {
+          success: false,
+          message: RATE_LIMIT_UNAVAILABLE_MESSAGE,
+        },
+      })
+    ) {
+      return;
+    }
     if (!session) {
       return res.status(401).json({
         success: false,

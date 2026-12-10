@@ -42,12 +42,18 @@ export async function castVote(
       timestamp,
     );
     const signature = await signMessage(walletName, message);
+    if (!signature.ok) {
+      return { succeeded: false, message: signature.message };
+    }
     const response = await axios.post(
       '/api/newPollVote',
       {
         pollId: pollId,
         vote: vote,
-        signature: signature,
+        signature: {
+          signature: signature.signature,
+          challenge: signature.challenge,
+        },
       },
       {
         headers: {

@@ -8,6 +8,7 @@ import axios from 'axios';
 export async function getChallenge(): Promise<{
   succeeded: boolean;
   challenge: string | null;
+  message?: string;
 }> {
   try {
     const response = await axios.post(
@@ -29,7 +30,10 @@ export async function getChallenge(): Promise<{
   } catch (error) {
     Sentry.captureException(error);
     if (axios.isAxiosError(error) && error.response) {
-      return { succeeded: false, challenge: null };
+      const data = error.response.data as { message?: unknown } | undefined;
+      const message =
+        typeof data?.message === 'string' ? data.message : undefined;
+      return { succeeded: false, challenge: null, message };
     } else {
       return {
         succeeded: false,

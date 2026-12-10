@@ -10,13 +10,24 @@ datasource db {
 model challenge {
   id          String @unique @db.VarChar(255)
   expire_time BigInt
+
+  @@index([expire_time])
+}
+
+model rate_limit {
+  bucket       String @id @db.VarChar(255)
+  count        Int
+  window_start BigInt
+  window_ms    Int
+
+  @@index([window_start])
 }
 
 model poll {
   id               BigInt             @id @default(autoincrement())
   name             String             @db.VarChar(255)
   hashedText       String             @db.VarChar(10000)
-  link             String             @db.VarChar(1000) 
+  link             String             @db.VarChar(1000)
   status           String             @default("pending") @db.VarChar(100)
   summary_tx_id    String?            @unique @db.VarChar(255)
   is_archived      Boolean            @default(false)
@@ -39,7 +50,7 @@ model poll_vote {
   signature           String            @unique @db.VarChar(10000)
   hashed_message      String            @db.VarChar(10000)
   public_key          String            @db.VarChar(1000)
-  poll_transaction_id BigInt?           
+  poll_transaction_id BigInt?
   poll                poll              @relation(fields: [poll_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   poll_transaction    poll_transaction? @relation(fields: [poll_transaction_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   user                user              @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
