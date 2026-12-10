@@ -2,6 +2,7 @@ import { connectWallet as connectWalletClarity } from '@claritydao/clarity-backe
 import toast from 'react-hot-toast';
 
 import { getChallenge } from '@/lib/helpers/getChallenge';
+import { SIGNED_CHALLENGE_SEPARATOR } from '@/lib/voteMessage';
 
 /**
  * Signs a message with a wallet.
@@ -38,7 +39,7 @@ export async function signMessage(
 
   const challenge = await getChallenge();
 
-  const messageWithChallenge = `${message}, Challenge: ${challenge.challenge}`;
+  const messageWithChallenge = `${message}${SIGNED_CHALLENGE_SEPARATOR}${challenge.challenge}`;
 
   const messageHex = Buffer.from(messageWithChallenge).toString('hex');
   // @ts-expect-error signData is actually a proper function

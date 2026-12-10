@@ -2,6 +2,7 @@ import * as Sentry from '@sentry/nextjs';
 import axios from 'axios';
 
 import { signMessage } from '@/lib/signMessage';
+import { buildVoteMessage } from '@/lib/voteMessage';
 
 /**
  * Casts a vote on a poll
@@ -29,7 +30,17 @@ export async function castVote(
       };
     }
     const timestamp = new Date().toLocaleString();
-    const message = `Wallet: ${stakeAddress}, Poll: ${pollName}, Hashed Constitution Text: ${hashedText}, Link to Constitution Text: ${link}, Vote: ${vote}, Timestamp: ${timestamp}`;
+    const message = buildVoteMessage(
+      {
+        stakeAddress,
+        pollName,
+        pollId,
+        hashedText,
+        link,
+        vote,
+      },
+      timestamp,
+    );
     const signature = await signMessage(walletName, message);
     const response = await axios.post(
       '/api/newPollVote',
