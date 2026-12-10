@@ -38,7 +38,7 @@
     "lint": "next lint",
     "test": "vitest",
     "seed": "npx prisma migrate reset",
-    "prisma-build": "prisma migrate deploy && next build"
+    "prisma-build": "if [ \"$VERCEL_ENV\" = \"production\" ]; then prisma migrate deploy; fi && next build"
   },
   "dependencies": {
     "@claritydao/clarity-backend": "^0.5.0",
