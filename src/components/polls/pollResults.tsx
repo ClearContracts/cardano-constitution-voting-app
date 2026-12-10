@@ -190,6 +190,7 @@ export function PollResults(props: Props): JSX.Element {
         {pollTxs.map((txId, index) => {
           return (
             <Box
+              key={txId}
               display="flex"
               flexDirection="row"
               width="100%"
