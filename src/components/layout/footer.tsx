@@ -2,11 +2,11 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ccLogo from '@/img/cc-logo.svg';
 import clarity from '@/img/Clarity.png';
-import gradient from '@/img/constitution-gradient.png';
 import { Box, Typography, useTheme } from '@mui/material';
 import Grid from '@mui/material/Grid2';
 
 import { paths } from '@/paths';
+import styles from '@/styles/Layout.module.css';
 
 /**
  * Footer with Clarity logo & link to repo
@@ -17,6 +17,7 @@ export function Footer(): JSX.Element {
   return (
     <Grid
       container
+      className={`${styles.gradientFill} ${styles.gradientFillCenter}`}
       sx={{
         position: 'static',
         bottom: 0,
@@ -30,11 +31,6 @@ export function Footer(): JSX.Element {
           md: 10,
           lg: 16,
         },
-        background: 'rgb(13,26,61)',
-        backgroundImage: `url(${gradient.src})`,
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
       }}
     >
       <Grid

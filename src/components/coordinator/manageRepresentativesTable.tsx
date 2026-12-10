@@ -18,8 +18,8 @@ import {
 } from '@mui/x-data-grid';
 import toast from 'react-hot-toast';
 
-import { User } from '@/types';
-import { getRepresentatives } from '@/lib/helpers/getRepresentatives';
+import { CoordinatorUser } from '@/types';
+import { getCoordinatorRepresentatives } from '@/lib/helpers/getCoordinatorRepresentatives';
 import { updateUser } from '@/lib/helpers/updateUser';
 
 interface Props {
@@ -33,14 +33,14 @@ interface Props {
  */
 export function ManageRepresentativesTable(props: Props): JSX.Element {
   const { toggleRefresh } = props;
-  const [representatives, setRepresentatives] = useState<User[]>([]);
+  const [representatives, setRepresentatives] = useState<CoordinatorUser[]>([]);
   const [rowModesModel, setRowModesModel] = useState<GridRowModesModel>({});
   const [reload, setReload] = useState(false);
 
   // loads representatives from the database
   useEffect(() => {
     async function fetchRepresentatives(): Promise<void> {
-      const representatives = await getRepresentatives();
+      const representatives = await getCoordinatorRepresentatives();
       setRepresentatives(representatives);
     }
     fetchRepresentatives();

@@ -26,7 +26,6 @@ test('Shows Representative information on view representative page', async () =>
           is_alternate: false,
           workshop_id: '1',
           name: 'Test User',
-          email: 'email@email.com',
           wallet_address: 'stake1234',
         }}
         userVotes={[]} // Not important for this test

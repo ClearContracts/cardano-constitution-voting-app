@@ -2,6 +2,7 @@ import { deletePollHandlers } from '@/../__mocks__/deletePoll/handlers';
 import { downloadPollVotesHandlers } from '@/../__mocks__/downloadPollVotes/handlers';
 import { downloadUserVotesHandlers } from '@/../__mocks__/downloadUserVotes/handlers';
 import { endVotingHandlers } from '@/../__mocks__/endVoting/handlers';
+import { getCoordinatorRepresentativesHandlers } from '@/../__mocks__/getCoordinatorRepresentatives/handlers';
 import { getPollHandlers } from '@/../__mocks__/getPoll/handlers';
 import { getPollResultsHandlers } from '@/../__mocks__/getPollResults/handlers';
 import { getPollsHandlers } from '@/../__mocks__/getPolls/handlers';
@@ -31,6 +32,7 @@ export const server = setupServer(
   ...getWorkshopNameHandlers,
   ...getWorkshopsHandlers,
   ...getRepresentativesHandlers,
+  ...getCoordinatorRepresentativesHandlers,
   ...getPollResultsHandlers,
   ...updateActiveVoterHandlers,
   ...updateUserHandlers,

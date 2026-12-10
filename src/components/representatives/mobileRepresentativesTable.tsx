@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Box, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import Typography from '@mui/material/Typography';
 
 import type { User, Workshop } from '@/types';
@@ -29,12 +29,13 @@ export function MobileRepresentativesTable(props: Props): JSX.Element {
         <Box key={rep.id}>
           <MobileRepresentativeCard
             representative={rep}
+            representatives={representatives}
             workshops={workshops}
           />
         </Box>
       );
     });
-  }, [representatives]);
+  }, [representatives, workshops]);
 
   if (representatives.length > 0) {
     return (

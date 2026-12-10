@@ -1,10 +1,13 @@
 import { prisma } from '@/db';
 
 import type { User } from '@/types';
-import { convertBigIntsToStrings } from '@/lib/convertBigIntsToStrings';
+import { toPublicUser } from '@/lib/toPublicUser';
+
+import { publicUserSelect } from './publicUserSelect';
 
 /**
- * Gets and formats user data for a single user
+ * Gets and formats public user data for a single user.
+ * Email is not included.
  * @param userId - The ID of the user
  * @returns The user data, null if error encountered
  */
@@ -13,9 +16,12 @@ export async function userDto(userId: string): Promise<User | null> {
     where: {
       id: BigInt(userId),
     },
+    select: publicUserSelect,
   });
 
-  const convertedUser = convertBigIntsToStrings(user);
+  if (!user) {
+    return null;
+  }
 
-  return convertedUser;
+  return toPublicUser(user);
 }

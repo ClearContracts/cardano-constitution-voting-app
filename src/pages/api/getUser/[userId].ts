@@ -11,7 +11,9 @@ type Data = {
 };
 
 /**
- * Gets user data by UserId
+ * Gets public user data by UserId.
+ * The payload is limited to id, name, workshop_id, role flags, and wallet_address.
+ * Email is not included.
  * @param userId - The ID of the user
  * @returns status - 200 if successful, 400 if userId is invalid, 404 if user is not found, 500 if user fetching failed from an internal error
  * @returns message - An error message if getting the user data failed

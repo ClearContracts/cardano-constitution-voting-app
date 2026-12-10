@@ -15,3 +15,25 @@
   left: 0;
   top: 0;
 }
+
+.gradientFill {
+  background-color: rgb(13, 26, 61);
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* PNG for browsers that do not understand image-set. */
+  background-image: url('../img/constitution-gradient.png');
+}
+
+@supports (background-image: image-set(url('a.webp') type('image/webp'))) {
+  .gradientFill {
+    background-image: image-set(
+      url('../img/constitution-gradient.avif') type('image/avif'),
+      url('../img/constitution-gradient.webp') type('image/webp'),
+      url('../img/constitution-gradient.png') type('image/png')
+    );
+  }
+}
+
+.gradientFillCenter {
+  background-position: center;
+}

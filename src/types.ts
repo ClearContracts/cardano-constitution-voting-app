@@ -15,8 +15,12 @@ export interface User {
   is_alternate: boolean;
   workshop_id: string;
   name: string;
-  email: string;
   wallet_address: string;
+}
+
+/** Representative record for convention organizers. Email is not part of public responses. */
+export interface CoordinatorUser extends User {
+  email: string;
 }
 
 export interface Workshop {
