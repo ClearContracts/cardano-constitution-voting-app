@@ -8,7 +8,9 @@ import { representativesDto } from '@/data/representativesDto';
 type Data = User[];
 
 /**
- * Gets all delegates and alternates in the DB
+ * Gets all delegates and alternates in the DB for public pages.
+ * The payload is limited to id, name, workshop_id, role flags, and wallet_address.
+ * Email is not included. Organizers load email from getCoordinatorRepresentatives.
  * @returns status - 200 if successful, 500 if representative fetching failed from an internal error
  * @returns User[] - An array of Representatives, empty array if error encountered
  */

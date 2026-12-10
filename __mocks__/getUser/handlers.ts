@@ -9,8 +9,6 @@ export const getUserHandlers = [
         is_delegate: true,
         is_alternate: false,
         workshop_id: BigInt(1).toString(),
-        email: 'john@johnson.com',
-        color: '#000000',
         wallet_address: 'addr1kidjfsadjfoadspjfoaidsfadsop',
         name: 'John Johnson',
       },

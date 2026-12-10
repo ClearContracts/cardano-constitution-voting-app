@@ -1,4 +1,3 @@
-import gradient from '@/img/constitution-gradient.png';
 import texture from '@/img/Pattern.png';
 import { Box, Button } from '@mui/material';
 import Typography from '@mui/material/Typography';
@@ -13,15 +12,7 @@ export function MainContentErrorFallback({
 }: FallbackProps): JSX.Element {
   return (
     <>
-      <Box
-        sx={{
-          background: 'rgb(13,26,61)',
-          backgroundImage: `url(${gradient.src})`,
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: 'cover',
-        }}
-        className={styles.background}
-      />
+      <Box className={`${styles.background} ${styles.gradientFill}`} />
       <Box
         sx={{
           backgroundImage: `url(${texture.src})`,

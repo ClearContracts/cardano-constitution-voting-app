@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { CheckRounded, KeyboardArrowDownOutlined } from '@mui/icons-material';
 import {
@@ -12,50 +12,47 @@ import Typography from '@mui/material/Typography';
 
 import type { User, Workshop } from '@/types';
 import { paths } from '@/paths';
-import { abbreviateName } from '@/lib/helpers/abbreviateName';
-import { getUser } from '@/lib/helpers/getUser';
 
 interface Props {
   representative: User;
+  representatives: User[];
   workshops: Workshop[];
 }
 
 /**
  * A Card showing information about a Representative
  * @param representative - Representative
+ * @param representatives - All representatives, used to resolve the workshop delegate and alternate
  * @param workshops - List of Workshops
  * @returns Representative mobile card
  */
 export function MobileRepresentativeCard(props: Props): JSX.Element {
-  const { representative, workshops } = props;
+  const { representative, representatives, workshops } = props;
   const [expanded, setExpanded] = useState<boolean>(false);
-  const [delegate, setDelegate] = useState<User | null>(null);
-  const [alternate, setAlternate] = useState<User | null>(null);
 
   const theme = useTheme();
 
   const workshop = useMemo(() => {
-    return workshops.find(
-      (workshop) => workshop.id === representative.workshop_id,
-    );
-  }, [representative]);
+    return workshops.find((item) => item.id === representative.workshop_id);
+  }, [representative, workshops]);
 
-  useEffect(() => {
-    async function fetchDelegates(): Promise<void> {
-      if (workshop) {
-        // lookup delegate
-        const delegateId = workshop.delegate_id || '';
-        const delegate = await getUser(delegateId);
-        setDelegate(delegate.user);
-
-        // lookup alternate
-        const alternateId = workshop.alternate_id || '';
-        const alternate = await getUser(alternateId);
-        setAlternate(alternate.user);
-      }
+  const delegate = useMemo(() => {
+    if (!workshop?.delegate_id) {
+      return null;
     }
-    fetchDelegates();
-  }, [workshop]);
+    return (
+      representatives.find((rep) => rep.id === workshop.delegate_id) ?? null
+    );
+  }, [representatives, workshop]);
+
+  const alternate = useMemo(() => {
+    if (!workshop?.alternate_id) {
+      return null;
+    }
+    return (
+      representatives.find((rep) => rep.id === workshop.alternate_id) ?? null
+    );
+  }, [representatives, workshop]);
 
   return (
     <Accordion expanded={expanded} onChange={() => setExpanded(!expanded)}>
