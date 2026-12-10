@@ -7,6 +7,7 @@ import * as Sentry from '@sentry/nextjs';
 import { getServerSession } from 'next-auth';
 
 import { verifyWallet } from '@/lib/verifyWallet';
+import { signedVotePayloadMatches } from '@/lib/voteMessage';
 
 type Data = {
   success: boolean;
@@ -134,6 +135,28 @@ export default async function newPollVote(
         message: 'Poll not found',
       });
     }
+
+    // The signature proves the wallet signed signature.signature.payload.
+    // That text must be the same voter, poll, and vote this request stores.
+    const payloadCheck = signedVotePayloadMatches(
+      signature?.signature?.payload,
+      {
+        stakeAddress,
+        pollName: findPoll.name,
+        pollId: findPoll.id.toString(),
+        hashedText: findPoll.hashedText,
+        link: findPoll.link,
+        vote,
+      },
+      signature?.challenge?.challenge,
+    );
+    if (!payloadCheck.ok) {
+      return res.status(400).json({
+        success: false,
+        message: payloadCheck.message,
+      });
+    }
+
     // ensure poll is voting
     if (findPoll.status !== pollPhases.voting) {
       return res.status(400).json({
