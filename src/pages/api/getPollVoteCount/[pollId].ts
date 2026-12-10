@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import * as Sentry from '@sentry/nextjs';
 
 import { pollVoteCountDto } from '@/data/pollVoteCountDto';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = { count: number; message: string };
 
@@ -25,7 +26,7 @@ export default async function getPollVoteCount(
 
     const pollId = req.query.pollId;
 
-    if (typeof pollId !== 'string') {
+    if (typeof pollId !== 'string' || !isValidId(pollId)) {
       return res.status(400).json({
         count: 0,
         message: 'Invalid pollId',

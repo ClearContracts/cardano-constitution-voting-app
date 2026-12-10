@@ -11,6 +11,7 @@ import { pollVotesDto } from '@/data/pollVotesDto';
 import { workshopsDto } from '@/data/workshopsDto';
 import { checkIfCO } from '@/lib/checkIfCO';
 import { getBytesOfArray } from '@/lib/getBytesOfArray';
+import { isValidId } from '@/lib/isValidId';
 import { splitStringByBytes } from '@/lib/splitStringByBytes';
 
 type Data = { metadata: string[] | null; message: string };
@@ -53,7 +54,7 @@ export default async function getSummaryTxMetadata(
 
     const pollId = req.query.pollId;
 
-    if (typeof pollId !== 'string') {
+    if (typeof pollId !== 'string' || !isValidId(pollId)) {
       return res.status(400).json({
         metadata: null,
         message: 'Invalid pollId',

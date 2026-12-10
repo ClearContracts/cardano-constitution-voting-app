@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/nextjs';
 
 import type { PollVote } from '@/types';
 import { userVotesDto } from '@/data/userVotesDto';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   votes: PollVote[];
@@ -29,7 +30,7 @@ export default async function getUserVotes(
 
     const userId = req.query.userId;
 
-    if (typeof userId !== 'string') {
+    if (typeof userId !== 'string' || !isValidId(userId)) {
       return res
         .status(400)
         .json({ votes: [], message: 'Invalid query userId' });

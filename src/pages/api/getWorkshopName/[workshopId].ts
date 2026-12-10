@@ -3,6 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import * as Sentry from '@sentry/nextjs';
 
 import { workshopNameDto } from '@/data/workshopNameDto';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   name: string;
@@ -28,7 +29,7 @@ export default async function getWorkshopName(
 
     const workshopId = req.query.workshopId;
 
-    if (typeof workshopId !== 'string') {
+    if (typeof workshopId !== 'string' || !isValidId(workshopId)) {
       return res
         .status(400)
         .json({ name: '', message: 'Invalid query workshopId' });

@@ -19,6 +19,7 @@ import { userDto } from '@/data/userDto';
 import { userVotesDto } from '@/data/userVotesDto';
 import { workshopNameDto } from '@/data/workshopNameDto';
 import { workshopsDto } from '@/data/workshopsDto';
+import { isValidId } from '@/lib/isValidId';
 import { useCheckAddressChange } from '@/hooks/useCheckAddressChange';
 import { PollCarrousel } from '@/components/polls/pollCarrousel';
 import { MobileRepresentativesTable } from '@/components/representatives/mobileRepresentativesTable';
@@ -334,8 +335,7 @@ export const getServerSideProps = async (
   if (
     !context.params ||
     !context.params.userId ||
-    context.params.userId === 'null' ||
-    !Number(context.params.userId)
+    !isValidId(context.params.userId)
   ) {
     return {
       props: {

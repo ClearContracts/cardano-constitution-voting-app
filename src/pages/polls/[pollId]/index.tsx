@@ -22,6 +22,7 @@ import { representativesDto } from '@/data/representativesDto';
 import { workshopsDto } from '@/data/workshopsDto';
 import { getPoll } from '@/lib/helpers/getPoll';
 import { getPollResults } from '@/lib/helpers/getPollResults';
+import { isValidId } from '@/lib/isValidId';
 import { useCheckAddressChange } from '@/hooks/useCheckAddressChange';
 import { BeginVoteButton } from '@/components/buttons/beginVoteButton';
 import { DeletePollButton } from '@/components/buttons/deletePollButton';
@@ -461,7 +462,7 @@ export const getServerSideProps = async (
     polls: Poll[];
   };
 }> => {
-  if (!context.params) {
+  if (!context.params || !isValidId(context.params.pollId)) {
     return {
       props: {
         poll: null,
