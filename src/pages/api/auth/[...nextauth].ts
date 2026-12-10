@@ -5,6 +5,13 @@ import NextAuth from 'next-auth';
 import type { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 
+import { getClientIp } from '@/lib/getClientIp';
+import { isCredentialSignInAttempt } from '@/lib/isCredentialSignInAttempt';
+import { checkRateLimit } from '@/lib/rateLimit';
+import {
+  loginRateLimitRules,
+  rejectIfRateLimited,
+} from '@/lib/rateLimitPolicy';
 import { verifyWallet } from '@/lib/verifyWallet';
 
 // the shape of the user session object is defined in /types/next-auth.d.ts
@@ -125,10 +132,36 @@ export const authOptions: NextAuthOptions = {
 };
 
 // // https://next-auth.js.org/configuration/initialization#advanced-initialization
+function authErrorUrl(req: NextApiRequest, error: string): string {
+  const configured = process.env.NEXTAUTH_URL;
+  const hostHeader = req.headers['x-forwarded-host'] ?? req.headers.host;
+  const host = Array.isArray(hostHeader) ? hostHeader[0] : hostHeader;
+  const protoHeader = req.headers['x-forwarded-proto'];
+  const proto =
+    (Array.isArray(protoHeader) ? protoHeader[0] : protoHeader) || 'https';
+  const base =
+    configured || (host ? `${proto}://${host}` : 'http://localhost:3000');
+  return new URL(
+    `/api/auth/error?error=${encodeURIComponent(error)}`,
+    base,
+  ).toString();
+}
+
 export default async function auth(
   req: NextApiRequest,
   res: NextApiResponse,
-): Promise<typeof NextAuth> {
+): Promise<void> {
   // https://next-auth.js.org/getting-started/client#additional-parameters
-  return NextAuth(req, res, authOptions);
+  if (isCredentialSignInAttempt(req)) {
+    const outcome = await checkRateLimit(loginRateLimitRules(getClientIp(req)));
+    if (
+      rejectIfRateLimited(res, outcome, {
+        limited: { url: authErrorUrl(req, 'RateLimited') },
+        unavailable: { url: authErrorUrl(req, 'Configuration') },
+      })
+    ) {
+      return;
+    }
+  }
+  await NextAuth(req, res, authOptions);
 }

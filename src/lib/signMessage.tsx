@@ -1,5 +1,4 @@
 import { connectWallet as connectWalletClarity } from '@claritydao/clarity-backend';
-import toast from 'react-hot-toast';
 
 import { getChallenge } from '@/lib/helpers/getChallenge';
 
@@ -11,13 +10,14 @@ import { getChallenge } from '@/lib/helpers/getChallenge';
  * @param message - Message to sign
  * @returns signature - Signature & key returned, initial payload
  * @returns challenge - Boolean Succeeded, challenge returned
- * @returns false - If the signature fails to sign
+ * @returns ok false with a message when signing cannot start or the wallet does not return a signature
  */
 export async function signMessage(
   walletName: string,
   message: string,
 ): Promise<
   | {
+      ok: true;
       signature: {
         signedMessage: {
           signature: string;
@@ -30,13 +30,21 @@ export async function signMessage(
         challenge: string | null;
       };
     }
-  | false
+  | { ok: false; message: string }
 > {
   const wallet = await connectWalletClarity(walletName);
   // @ts-expect-error getRewardAddresses is actually a proper function
   const stakeAddressHex = (await wallet.getRewardAddresses())[0];
 
   const challenge = await getChallenge();
+  if (!challenge.succeeded || !challenge.challenge) {
+    return {
+      ok: false,
+      message:
+        challenge.message ??
+        'Could not prepare the vote. Please wait a moment and try again.',
+    };
+  }
 
   const messageWithChallenge = `${message}, Challenge: ${challenge.challenge}`;
 
@@ -44,14 +52,14 @@ export async function signMessage(
   // @ts-expect-error signData is actually a proper function
   const signature = await wallet.signData(stakeAddressHex, messageHex);
   if (!signature.signature) {
-    toast.error(
-      'Failed to sign message. Please refresh the app and try again.',
-    );
-    return false;
-  } else {
     return {
-      signature: { signedMessage: signature, payload: messageWithChallenge },
-      challenge: challenge,
+      ok: false,
+      message: 'Failed to sign message. Please refresh the app and try again.',
     };
   }
+  return {
+    ok: true,
+    signature: { signedMessage: signature, payload: messageWithChallenge },
+    challenge: challenge,
+  };
 }

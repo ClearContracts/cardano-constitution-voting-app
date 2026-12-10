@@ -28,6 +28,13 @@ export async function connectWallet(
     updateWallet(wallet);
     const timestamp = new Date().toLocaleString();
     const challenge = await getChallenge();
+    if (!challenge.succeeded || !challenge.challenge) {
+      toast.error(
+        challenge.message ??
+          'Could not start sign-in. Please wait a moment and try again.',
+      );
+      return false;
+    }
     const message = `Sign this message to verify wallet ownership.\nTimestamp: ${timestamp}\nChallenge: ${challenge.challenge}`;
     const messageHex = Buffer.from(message).toString('hex');
 
@@ -58,6 +65,21 @@ export async function connectWallet(
       walletName: walletName,
       challenge: challenge.challenge,
     });
+    if (
+      signInResponse?.error === 'RateLimited' ||
+      signInResponse?.status === 429
+    ) {
+      toast.error(
+        'Too many sign-in attempts. Please wait a minute and try again.',
+      );
+      return false;
+    }
+    if (signInResponse?.status === 503) {
+      toast.error(
+        'Sign-in is temporarily unavailable. Please try again shortly.',
+      );
+      return false;
+    }
     if (!signInResponse || signInResponse.status !== 200) {
       toast.error(
         <Typography

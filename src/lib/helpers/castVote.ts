@@ -31,12 +31,18 @@ export async function castVote(
     const timestamp = new Date().toLocaleString();
     const message = `Wallet: ${stakeAddress}, Poll: ${pollName}, Hashed Constitution Text: ${hashedText}, Link to Constitution Text: ${link}, Vote: ${vote}, Timestamp: ${timestamp}`;
     const signature = await signMessage(walletName, message);
+    if (!signature.ok) {
+      return { succeeded: false, message: signature.message };
+    }
     const response = await axios.post(
       '/api/newPollVote',
       {
         pollId: pollId,
         vote: vote,
-        signature: signature,
+        signature: {
+          signature: signature.signature,
+          challenge: signature.challenge,
+        },
       },
       {
         headers: {
