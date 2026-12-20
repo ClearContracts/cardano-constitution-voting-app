@@ -7,6 +7,7 @@ import * as Sentry from '@sentry/nextjs';
 import { getServerSession } from 'next-auth';
 
 import { getClientIp } from '@/lib/getClientIp';
+import { isValidId } from '@/lib/isValidId';
 import { checkRateLimit } from '@/lib/rateLimit';
 import {
   RATE_LIMIT_MESSAGE,
@@ -67,12 +68,12 @@ export default async function newPollVote(
     const { pollId, vote, signature } = req.body;
 
     const valid = await verifyWallet(
-      signature.signature.payload,
+      signature?.signature?.payload,
       {
-        signature: signature.signature.signedMessage.signature,
-        key: signature.signature.signedMessage.key,
+        signature: signature?.signature?.signedMessage?.signature,
+        key: signature?.signature?.signedMessage?.key,
       },
-      signature.challenge.challenge,
+      signature?.challenge?.challenge,
       session.user.stakeAddress,
     );
 
@@ -125,10 +126,10 @@ export default async function newPollVote(
 
     // TODO: Add data sanitization check. If fails sanitization return a message to the user.
     // validate poll id
-    if (!pollId) {
+    if (!isValidId(pollId)) {
       return res.status(400).json({
         success: false,
-        message: 'Poll Id must be provided.',
+        message: 'A valid Poll Id must be provided.',
       });
     }
     // validate vote

@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth';
 
 import { pollDto } from '@/data/pollDto';
 import { checkIfCO } from '@/lib/checkIfCO';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   pollTransactionId: string;
@@ -49,12 +50,7 @@ export default async function addTxToPollTransactions(
     }
 
     const { pollId, txId } = req.body;
-    if (
-      !pollId ||
-      typeof pollId !== 'string' ||
-      !txId ||
-      typeof txId !== 'string'
-    ) {
+    if (!isValidId(pollId) || !txId || typeof txId !== 'string') {
       return res.status(400).json({
         pollTransactionId: '-1',
         message: 'Poll ID and TX ID must be provided.',

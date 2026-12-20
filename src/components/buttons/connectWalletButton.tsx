@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { walletOptions } from '@/constants/walletOptions';
 import { useWalletContext } from '@/context/WalletContext';
@@ -12,10 +12,9 @@ import MenuItem from '@mui/material/MenuItem';
 import Typography from '@mui/material/Typography';
 import { signOut, useSession } from 'next-auth/react';
 
-import type { User } from '@/types';
 import { paths } from '@/paths';
 import { connectWallet } from '@/lib/connectWallet';
-import { getUser } from '@/lib/helpers/getUser';
+import { useSessionUser } from '@/hooks/useSessionUser';
 
 interface Props {
   isHomepage?: boolean;
@@ -30,9 +29,9 @@ export function ConnectWalletButton(props: Props): JSX.Element {
   const [open, setOpen] = useState(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [connecting, setConnecting] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
 
   const session = useSession();
+  const user = useSessionUser();
   const theme = useTheme();
   const { updateWallet } = useWalletContext();
 
@@ -162,23 +161,6 @@ export function ConnectWalletButton(props: Props): JSX.Element {
     user,
     updateWallet,
   ]);
-
-  // Lookup user information from session
-  useEffect(() => {
-    async function fetchUserData(): Promise<void> {
-      if (session.status === 'authenticated') {
-        const user = await getUser(session.data.user.id);
-        if (user.user) {
-          setUser(user.user);
-        } else {
-          setUser(null);
-        }
-      } else {
-        setUser(null);
-      }
-    }
-    fetchUserData();
-  }, [session.status, session.data?.user.id]);
 
   return (
     <Box display="flex" flexDirection="row" gap={1} alignItems="center">

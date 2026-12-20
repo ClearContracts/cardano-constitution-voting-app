@@ -8,6 +8,7 @@ import { getServerSession } from 'next-auth';
 import { checkIfCO } from '@/lib/checkIfCO';
 import { checkIfVoting } from '@/lib/checkIfVoting';
 import { getStringBytes } from '@/lib/getStringBytes';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   userId: string;
@@ -57,6 +58,12 @@ export default async function updateUser(
     }
 
     const { userId, name, email, wallet_address } = req.body;
+    if (!isValidId(userId)) {
+      return res.status(400).json({
+        userId: BigInt(-1).toString(),
+        message: 'Invalid userId.',
+      });
+    }
 
     // TODO: Add data sanitization check. If fails sanitization return a message to the user.
 

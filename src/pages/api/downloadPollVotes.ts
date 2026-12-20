@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/nextjs';
 import { pollDto } from '@/data/pollDto';
 import { pollVotesDto } from '@/data/pollVotesDto';
 import { workshopsDto } from '@/data/workshopsDto';
+import { isValidId } from '@/lib/isValidId';
 
 /**
  * Generates excel file with a single poll's votes
@@ -25,11 +26,11 @@ const downloadPollVotes = async (
         .json({ success: false, message: 'Method not allowed' });
     }
 
-    const pollId = req.body.pollId as string;
-    if (!pollId) {
+    const pollId: unknown = req.body.pollId;
+    if (!isValidId(pollId)) {
       return res
         .status(400)
-        .json({ success: false, message: 'Missing pollId' });
+        .json({ success: false, message: 'Invalid pollId' });
     }
 
     const poll = await pollDto(pollId);
