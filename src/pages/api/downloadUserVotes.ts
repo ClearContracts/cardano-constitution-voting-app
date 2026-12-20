@@ -5,6 +5,7 @@ import * as Sentry from '@sentry/nextjs';
 import { userDto } from '@/data/userDto';
 import { userVotesForDownloadDto } from '@/data/userVotesForDownloadDto';
 import { workshopNameDto } from '@/data/workshopNameDto';
+import { isValidId } from '@/lib/isValidId';
 
 /**
  * Generates excel file with a single delegate's votes
@@ -24,11 +25,11 @@ const downloadUserVotes = async (
         .json({ success: false, message: 'Method not allowed' });
     }
 
-    const userId = req.body.userId as string;
-    if (!userId) {
+    const userId: unknown = req.body.userId;
+    if (!isValidId(userId)) {
       return res
         .status(400)
-        .json({ success: false, message: 'Missing userId' });
+        .json({ success: false, message: 'Invalid userId' });
     }
 
     const userVotes = await userVotesForDownloadDto(userId);

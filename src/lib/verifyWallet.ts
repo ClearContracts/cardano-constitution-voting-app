@@ -15,6 +15,18 @@ import blake from 'blakejs';
 import { deriveStakeAddressFromPublicKey } from '@/lib/deriveStakeAddressFromPublicKey';
 import { verifyChallenge } from '@/lib/verifyChallenge';
 
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === 'string' && value.length > 0;
+}
+
+function isHexString(value: unknown): value is string {
+  return (
+    isNonEmptyString(value) &&
+    value.length % 2 === 0 &&
+    /^[0-9a-f]+$/i.test(value)
+  );
+}
+
 /**
  * Verifies wallet ownership on the BE
  * @param originalPayload - Text content of message that was signed
@@ -32,6 +44,18 @@ export const verifyWallet = async (
   challenge: string,
   stakeAddress: string,
 ): Promise<boolean> => {
+  // Reject malformed input before it reaches Buffer.from() or the CSL parsers.
+  // Bots probing the sign-in endpoint omit fields; that is a failed login, not an app error for Sentry.
+  if (
+    !isNonEmptyString(originalPayload) ||
+    !isNonEmptyString(challenge) ||
+    !isNonEmptyString(stakeAddress) ||
+    !isHexString(signedMessage?.signature) ||
+    !isHexString(signedMessage?.key)
+  ) {
+    return false;
+  }
+
   try {
     const challengeValid = await verifyChallenge(challenge);
     if (!challengeValid) return false;

@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth';
 
 import { checkIfCO } from '@/lib/checkIfCO';
 import { checkIfVoting } from '@/lib/checkIfVoting';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   userId: string;
@@ -60,7 +61,7 @@ export default async function updateActiveVoter(
     // TODO: Add data sanitization check. If fails sanitization return a message to the user.
 
     // validate workshop id is provided
-    if (!workshopId) {
+    if (!isValidId(workshopId)) {
       return res.status(400).json({
         userId: BigInt(-1).toString(),
         message: 'Workshop id must be provided.',
@@ -68,7 +69,7 @@ export default async function updateActiveVoter(
     }
 
     // validate new active voter id is provided
-    if (!activeVoterId) {
+    if (!isValidId(activeVoterId)) {
       return res.status(400).json({
         userId: BigInt(-1).toString(),
         message: 'Active voter id must be provided.',

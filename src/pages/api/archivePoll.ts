@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/nextjs';
 import { getServerSession } from 'next-auth';
 
 import { checkIfCO } from '@/lib/checkIfCO';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   success: boolean;
@@ -47,7 +48,7 @@ export default async function archivePoll(
     }
 
     const { pollId } = req.body;
-    if (typeof pollId !== 'string') {
+    if (!isValidId(pollId)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid pollId',

@@ -24,3 +24,11 @@ test.each([
 ])('rejects invalid ID %j', (id) => {
   expect(isValidId(id)).toBe(false);
 });
+
+// JSON request bodies can carry any type, not just strings
+test.each([undefined, null, 42, 1.5, true, {}, ['1']])(
+  'rejects non-string ID %j',
+  (id) => {
+    expect(isValidId(id)).toBe(false);
+  },
+);

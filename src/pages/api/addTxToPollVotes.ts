@@ -7,6 +7,7 @@ import * as Sentry from '@sentry/nextjs';
 import { getServerSession } from 'next-auth';
 
 import { checkIfCO } from '@/lib/checkIfCO';
+import { isValidId } from '@/lib/isValidId';
 
 type Data = {
   success: boolean;
@@ -49,7 +50,7 @@ export default async function addTxToPollVotes(
 
     const { userIds, pollId, pollTransactionId } = req.body;
 
-    if (!userIds) {
+    if (!Array.isArray(userIds)) {
       return res.status(400).json({
         success: false,
         message: 'User IDs must be provided.',
@@ -57,20 +58,15 @@ export default async function addTxToPollVotes(
     }
 
     for (const userId of userIds) {
-      if (typeof userId !== 'string') {
+      if (!isValidId(userId)) {
         return res.status(400).json({
           success: false,
-          message: 'User IDs must be strings.',
+          message: 'User IDs must be valid IDs.',
         });
       }
     }
 
-    if (
-      !pollId ||
-      typeof pollId !== 'string' ||
-      !pollTransactionId ||
-      typeof pollTransactionId !== 'string'
-    ) {
+    if (!isValidId(pollId) || !isValidId(pollTransactionId)) {
       return res.status(400).json({
         success: false,
         message: 'Poll ID and TX ID must be provided.',
